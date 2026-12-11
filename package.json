@@ -1,55 +1,25 @@
 {
-  "name": "civicconnect",
-  "private": true,
-  "version": "1.0.0",
-  "type": "module",
+  "name": "civicconnect-functions",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview",
-    "lint": "eslint .",
-    "typecheck": "tsc -b --noEmit",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:rules": "vitest run --config vitest.rules.config.ts",
-    "test:e2e": "playwright test",
-    "emulators:start": "firebase emulators:start --only auth,firestore,storage,functions",
-    "emulators:exec": "firebase emulators:exec --only auth,firestore,storage \"npm.cmd run test:rules\""
+    "build": "tsc",
+    "build:watch": "tsc --watch",
+    "lint": "eslint src/**/*.ts",
+    "serve": "npm run build && firebase emulators:start --only functions",
+    "shell": "npm run build && firebase functions:shell",
+    "start": "npm run shell",
+    "deploy": "firebase deploy --only functions",
+    "logs": "firebase functions:log"
   },
+  "engines": {
+    "node": "22"
+  },
+  "main": "lib/index.js",
   "dependencies": {
-    "@hookform/resolvers": "^5.0.1",
-    "clsx": "^2.1.1",
-    "firebase": "^13.5.0",
-    "leaflet": "^1.9.4",
-    "lucide-react": "^0.511.0",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "react-hook-form": "^7.56.4",
-    "react-router-dom": "^7.5.3",
-    "tailwind-merge": "^3.2.0",
-    "zod": "^3.24.4"
+    "firebase-admin": "^13.0.0",
+    "firebase-functions": "^6.1.0"
   },
   "devDependencies": {
-    "@eslint/js": "^9.25.1",
-    "@firebase/rules-unit-testing": "^6.0.0",
-    "@playwright/test": "^1.52.0",
-    "@tailwindcss/vite": "^4.1.4",
-    "@testing-library/jest-dom": "^6.6.3",
-    "@testing-library/react": "^16.3.0",
-    "@testing-library/user-event": "^14.6.0",
-    "@types/leaflet": "^1.9.17",
-    "@types/react": "^19.1.2",
-    "@types/react-dom": "^19.1.2",
-    "@vitejs/plugin-react": "^4.4.1",
-    "@vitest/coverage-v8": "^3.1.2",
-    "eslint": "^9.25.1",
-    "eslint-plugin-react-hooks": "^5.2.0",
-    "eslint-plugin-react-refresh": "^0.4.20",
-    "globals": "^17.15.0",
-    "jsdom": "^26.1.0",
-    "tailwindcss": "^4.1.4",
-    "typescript": "^5.8.3",
-    "typescript-eslint": "^8.31.1",
-    "vitest": "^3.1.2"
-  }
+    "typescript": "^5.7.2"
+  },
+  "private": true
 }
