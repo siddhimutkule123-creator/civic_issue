@@ -1,0 +1,48 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isStaff() {
+      return isSignedIn() && ('role' in request.auth.token) &&
+        request.auth.token.role in ['officer', 'admin'];
+    }
+
+    function isAdmin() {
+      return isSignedIn() && ('role' in request.auth.token) &&
+        request.auth.token.role == 'admin';
+    }
+
+    function isValidImageUpload() {
+      return request.resource != null &&
+        request.resource.size > 0 &&
+        request.resource.size <= 5 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    // Citizen complaint evidence images: isolated by userId path
+    match /complaints/citizens/{userId}/{complaintId}/{fileName} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isStaff());
+      allow write: if isSignedIn() && request.auth.uid == userId && isValidImageUpload();
+    }
+
+    // Authority resolution evidence images: restricted to department officer or admin
+    match /complaints/resolutions/{departmentId}/{complaintId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidImageUpload() && (
+        isAdmin() ||
+        (
+          ('role' in request.auth.token) && request.auth.token.role == 'officer' &&
+          ('departmentId' in request.auth.token) && request.auth.token.departmentId == departmentId
+        )
+      );
+    }
+  }
+}
